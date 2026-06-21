@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="description" content="AVA - Controle de Gastos Familiares. Aprenda educacao financeira e controle seu orcamento familiar de forma simples e pratica.">
+<meta name="theme-color" content="#0D47A1">
+<title>Controle Financeiro Familiar - AVA</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#0D47A1;--primary-light:#1976D2;--primary-dark:#0A3470;
+  --accent:#FF6F00;--accent-light:#FFA040;--success:#2E7D32;--danger:#C62828;
+  --bg:#F5F5F5;--card:#FFFFFF;--text:#212121;--text-light:#757575;
+  --radius:12px;--shadow:0 2px 8px rgba(0,0,0,0.12);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --nav-h:68px;--safe-b:env(safe-area-inset-bottom,0px);
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);
+  line-height:1.6;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 16px);
+  min-height:100vh;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input{font-family:inherit;outline:none}
+a{color:var(--primary);text-decoration:none}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,var(--primary),var(--primary-light));
+  color:#fff;padding:16px 20px 14px;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(13,71,161,0.3)}
+.app-header h1{font-size:1.15rem;font-weight:700;letter-spacing:-0.3px}
+.app-header p{font-size:0.78rem;opacity:0.85;margin-top:2px}
+
+/* NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:#fff;border-top:1px solid #E0E0E0;
+  display:flex;height:var(--nav-h);padding-bottom:var(--safe-b);
+  box-shadow:0 -2px 12px rgba(0,0,0,0.08)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;background:none;color:var(--text-light);
+  font-size:0.65rem;font-weight:600;padding:6px 2px;transition:color .2s}
+.nav-btn svg{width:24px;height:24px;fill:currentColor}
+.nav-btn.active{color:var(--primary)}
+.nav-btn .nav-label{line-height:1.1}
+
+/* PAGES */
+.page{display:none;padding:16px;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--radius);padding:20px;
+  margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:12px}
+.card h3{font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:8px}
+
+/* MODULO 1 */
+.income-section{background:linear-gradient(135deg,#E3F2FD,#BBDEFB);
+  border-radius:var(--radius);padding:16px;margin-bottom:16px;text-align:center}
+.income-section label{font-size:0.85rem;font-weight:600;color:var(--primary-dark);display:block;margin-bottom:6px}
+.income-input{width:100%;max-width:280px;font-size:1.6rem;font-weight:700;text-align:center;
+  border:2px solid var(--primary-light);border-radius:8px;padding:10px;
+  background:#fff;color:var(--text);transition:border-color .2s}
+.income-input:focus{border-color:var(--primary)}
+.income-input::placeholder{color:#BDBDBD;font-weight:400}
+
+.expense-value-box{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.expense-input{flex:1;font-size:1.3rem;font-weight:600;text-align:center;
+  border:2px solid #E0E0E0;border-radius:8px;padding:10px;background:#fff;
+  color:var(--text);transition:border-color .2s}
+.expense-input:focus{border-color:var(--accent)}
+.expense-input::placeholder{color:#BDBDBD;font-weight:400}
+
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat-btn{display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:16px 8px;border-radius:var(--radius);font-size:0.82rem;font-weight:600;
+  color:#fff;transition:transform .15s,box-shadow .15s;min-height:80px;
+  justify-content:center}
+.cat-btn:active{transform:scale(0.96)}
+.cat-btn svg{width:28px;height:28px;fill:#fff}
+.cat-btn.food{background:#E53935}.cat-btn.transport{background:#1E88E5}
+.cat-btn.housing{background:#43A047}.cat-btn.health{background:#F4511E}
+.cat-btn.education{background:#8E24AA}.cat-btn.utilities{background:#00ACC1}
+.cat-btn.leisure{background:#FFB300;color:#5D4037}.cat-btn.other{background:#78909C}
+
+.recent-list{margin-top:16px}
+.recent-list h3{font-size:0.9rem;color:var(--text-light);margin-bottom:8px;font-weight:600}
+.recent-item{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 12px;border-bottom:1px solid #F5F5F5;font-size:0.85rem}
+.recent-item:last-child{border-bottom:none}
+.recent-item .ri-cat{font-weight:600}
+.recent-item .ri-val{font-weight:700;color:var(--danger)}
+.recent-item .ri-date{font-size:0.72rem;color:var(--text-light)}
+.recent-item .ri-del{background:none;color:var(--danger);font-size:1.1rem;padding:4px 8px;border-radius:6px}
+.recent-item .ri-del:active{background:#FFEBEE}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--text-light)}
+.empty-state svg{width:64px;height:64px;fill:#E0E0E0;margin:0 auto 12px}
+.empty-state p{font-size:0.9rem}
+
+/* MODULO 2 */
+.summary-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.summary-box{text-align:center;padding:14px 8px;border-radius:10px;background:#F5F5F5}
+.summary-box .sb-label{font-size:0.68rem;color:var(--text-light);font-weight:600;text-transform:uppercase}
+.summary-box .sb-value{font-size:1.2rem;font-weight:800;margin-top:2px}
+.summary-box.income .sb-value{color:var(--success)}
+.summary-box.expense .sb-value{color:var(--danger)}
+.summary-box.balance .sb-value{color:var(--primary)}
+
+.chart-container{position:relative;width:100%;max-width:300px;margin:0 auto 20px}
+.chart-container canvas{width:100%!important;height:auto!important}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none}
+.donut-center .dc-value{font-size:1.4rem;font-weight:800;color:var(--text)}
+.donut-center .dc-label{font-size:0.7rem;color:var(--text-light)}
+
+.progress-list{display:flex;flex-direction:column;gap:12px}
+.progress-item .pi-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.progress-item .pi-cat{font-size:0.82rem;font-weight:600;display:flex;align-items:center;gap:6px}
+.progress-item .pi-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.progress-item .pi-val{font-size:0.82rem;font-weight:700;color:var(--text-light)}
+.progress-bar{height:14px;background:#EEEEEE;border-radius:7px;overflow:hidden}
+.progress-fill{height:100%;border-radius:7px;transition:width .6s ease;min-width:2px}
+
+.cat-detail-item{display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px solid #F5F5F5;font-size:0.82rem}
+.cat-detail-item .cdi-cat{display:flex;align-items:center;gap:8px}
+.cat-detail-item .cdi-dot{width:12px;height:12px;border-radius:3px}
+.cat-detail-item .cdi-val{font-weight:700}
+.cat-detail-item .cdi-pct{color:var(--text-light);font-size:0.75rem}
+
+.month-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:16px}
+.month-nav button{background:none;font-size:1.3rem;color:var(--primary);padding:4px 12px;border-radius:8px}
+.month-nav button:active{background:#E3F2FD}
+.month-nav span{font-weight:700;font-size:1rem;color:var(--text)}
+
+/* MODULO 3 */
+.sandbox-intro{background:linear-gradient(135deg,#FFF3E0,#FFE0B2);
+  border-radius:var(--radius);padding:16px;margin-bottom:16px;
+  border-left:4px solid var(--accent)}
+.sandbox-intro p{font-size:0.88rem;color:#5D4037;line-height:1.5}
+.sandbox-intro strong{color:var(--accent)}
+
+.slider-group{margin-bottom:18px}
+.slider-group label{display:flex;justify-content:space-between;align-items:center;
+  font-size:0.85rem;font-weight:600;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.slider-group label span{color:var(--accent);font-weight:700}
+.slider-group input[type=range]{width:100%;height:8px;-webkit-appearance:none;
+  appearance:none;background:#E0E0E0;border-radius:4px;outline:none}
+.slider-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;
+  width:28px;height:28px;background:var(--accent);border-radius:50%;
+  cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.slider-group .slider-vals{display:flex;justify-content:space-between;
+  font-size:0.72rem;color:var(--text-light);margin-top:2px}
+
+.sandbox-result{background:linear-gradient(135deg,#E8F5E9,#C8E6C9);
+  border-radius:var(--radius);padding:20px;text-align:center;margin-top:20px;
+  border:2px solid var(--success)}
+.sandbox-result .sr-label{font-size:0.82rem;color:var(--success);font-weight:600}
+.sandbox-result .sr-old{font-size:0.9rem;color:var(--danger);text-decoration:line-through;margin:4px 0}
+.sandbox-result .sr-new{font-size:1.8rem;font-weight:800;color:var(--success)}
+.sandbox-result .sr-new.neg{color:var(--danger)}
+.sandbox-result .sr-diff{font-size:0.9rem;color:var(--success);font-weight:600;margin-top:4px}
+.sandbox-result .sr-diff.neg{color:var(--danger)}
+.sandbox-canvas-wrap{width:100%;max-width:360px;margin:16px auto 0}
+.sandbox-canvas-wrap canvas{width:100%!important;height:auto!important}
+
+/* MODULO 4 */
+.prediction-intro{background:linear-gradient(135deg,#E8EAF6,#C5CAE9);
+  border-radius:var(--radius);padding:16px;margin-bottom:16px;
+  border-left:4px solid #3F51B5}
+.prediction-intro p{font-size:0.88rem;color:#283593;line-height:1.5}
+
+.prediction-card{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.pred-row{display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;background:#F5F5F5;border-radius:8px;flex-wrap:wrap;gap:6px}
+.pred-row .pr-label{font-size:0.85rem;font-weight:600}
+.pred-row .pr-value{font-size:1rem;font-weight:800}
+.pred-row .pr-value.positive{color:var(--success)}
+.pred-row .pr-value.negative{color:var(--danger)}
+
+.alert-box{background:#FFF3E0;border-radius:var(--radius);padding:16px;
+  border-left:4px solid var(--accent);margin-bottom:16px}
+.alert-box h3{color:var(--accent);font-size:0.95rem;margin-bottom:6px}
+.alert-box p{font-size:0.85rem;color:#5D4037;line-height:1.5}
+.alert-box ul{margin:8px 0 0 20px;font-size:0.82rem;color:#5D4037}
+.alert-box ul li{margin-bottom:4px}
+
+.prediction-canvas-wrap{width:100%;max-width:400px;margin:16px auto}
+.prediction-canvas-wrap canvas{width:100%!important;height:auto!important}
+
+/* MATERIAIS */
+.material-tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;padding-bottom:4px}
+.material-tabs button{flex-shrink:0;padding:8px 16px;border-radius:20px;
+  font-size:0.8rem;font-weight:600;background:#E0E0E0;color:var(--text);
+  transition:all .2s;white-space:nowrap}
+.material-tabs button.active{background:var(--primary);color:#fff}
+
+.material-content{display:none}
+.material-content.active{display:block}
+
+.lesson-card{background:var(--card);border-radius:var(--radius);padding:20px;
+  margin-bottom:16px;box-shadow:var(--shadow)}
+.lesson-card h3{font-size:1rem;font-weight:700;color:var(--primary);margin-bottom:8px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lesson-card .lc-step{background:var(--primary);color:#fff;font-size:0.7rem;
+  font-weight:700;padding:2px 8px;border-radius:10px}
+.lesson-card p{font-size:0.88rem;line-height:1.7;color:var(--text);margin-bottom:8px}
+.lesson-card .highlight{background:#FFF8E1;border-left:3px solid var(--accent);
+  padding:12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:0.85rem;
+  color:#5D4037;line-height:1.6}
+.lesson-card .example{background:#E8F5E9;border-left:3px solid var(--success);
+  padding:12px;border-radius:0 8px 8px 0;margin:12px 0;font-size:0.85rem;
+  color:#1B5E20;line-height:1.6}
+
+.video-card{background:var(--card);border-radius:var(--radius);overflow:hidden;
+  margin-bottom:16px;box-shadow:var(--shadow)}
+.video-card .vc-thumb{width:100%;position:relative;padding-bottom:56.25%;height:0;overflow:hidden;background:#000}
+.video-card .vc-thumb iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:none}
+.video-card .vc-info{padding:14px 16px}
+.video-card .vc-info h4{font-size:0.9rem;font-weight:700;margin-bottom:4px}
+.video-card .vc-info p{font-size:0.8rem;color:var(--text-light);line-height:1.5}
+.video-card .vc-tag{display:inline-block;font-size:0.65rem;font-weight:700;
+  padding:2px 8px;border-radius:10px;margin-top:6px;text-transform:uppercase}
+.video-card .vc-tag.finance{background:#FFF3E0;color:var(--accent)}
+
+/* WELCOME / LANDING */
+.welcome-modal{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.welcome-modal.hidden{display:none}
+.welcome-box{background:#fff;border-radius:16px;padding:28px 24px;max-width:400px;
+  width:100%;text-align:center;animation:fadeIn .3s ease;max-height:92vh;overflow-y:auto}
+.welcome-box h2{font-size:1.15rem;color:var(--primary);margin-bottom:8px;line-height:1.4}
+.welcome-box p{font-size:0.88rem;color:var(--text);line-height:1.6;margin-bottom:14px}
+.welcome-box .wb-icon{font-size:2.8rem;margin-bottom:10px}
+.welcome-box .wb-subtitle{font-size:0.78rem;color:var(--text-light);margin-bottom:20px}
+.welcome-box .wb-buttons{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.welcome-box .wb-buttons button{padding:14px 24px;border-radius:10px;font-size:0.95rem;font-weight:700;width:100%;transition:transform .15s}
+.welcome-box .wb-buttons button:active{transform:scale(0.97)}
+.btn-participar{background:var(--primary);color:#fff}
+.btn-participar:active{background:var(--primary-dark)}
+.btn-retornar{background:transparent;color:var(--primary);border:2px solid var(--primary) !important}
+.btn-retornar:active{background:#E3F2FD}
+/* NAME FORM */
+.welcome-form{display:none;text-align:left;margin-top:16px}
+.welcome-form.active{display:block}
+.welcome-form label{font-size:0.82rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px}
+.welcome-form input{width:100%;font-size:1rem;padding:12px;border:2px solid #E0E0E0;border-radius:8px;margin-bottom:12px}
+.welcome-form input:focus{border-color:var(--primary)}
+.welcome-form .wf-community{font-size:0.78rem;color:var(--text-light);margin-bottom:12px;display:flex;align-items:center;gap:6px;justify-content:center}
+.welcome-form .wf-community svg{width:16px;height:16px;fill:var(--accent)}
+.btn-confirmar{background:var(--success);color:#fff;padding:14px 24px;border-radius:10px;font-size:0.95rem;font-weight:700;width:100%}
+.btn-confirmar:active{background:#1B5E20}
+.btn-voltar{background:none;color:var(--text-light);padding:10px;font-size:0.85rem;font-weight:600;width:100%}
+.btn-voltar:active{color:var(--text)}
+/* PARTICIPANT BADGE */
+.participant-badge{position:fixed;top:76px;right:12px;background:var(--success);color:#fff;
+  font-size:0.68rem;font-weight:700;padding:4px 10px;border-radius:12px;z-index:90;
+  display:flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
+.participant-badge svg{width:12px;height:12px;fill:#fff}
+
+/* RESPONSIVE */
+@media(min-width:480px){
+  .cat-grid{grid-template-columns:repeat(4,1fr)}
+  .summary-row{gap:12px}
+}
+@media(min-width:768px){
+  .page{max-width:600px;margin:0 auto}
+  .cat-grid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>Controle Financeiro Familiar</h1>
+  <p>Educacao Financeira para a Comunidade DIC V - Campinas/SP</p>
+</header>
+
+<!-- WELCOME MODAL -->
+<div class="welcome-modal" id="welcomeModal">
+  <div class="welcome-box" id="welcomeContent">
+    <div class="wb-icon">&#128300;</div>
+    <h2>Controle Financeiro Familiar</h2>
+    <p class="wb-subtitle">Educacao Financeira para a Comunidade DIC V - Campinas/SP</p>
+    <p>Aprenda a <strong>organizar seu dinheiro</strong>, entender para onde vai cada centavo e tomar decisoes melhores para sua familia. Sem complicacao. Apenas registro, organizacao e controle.</p>
+
+    <!-- TELA INICIAL: dois botoes -->
+    <div class="wb-buttons" id="welcomeButtons">
+      <button class="btn-participar" onclick="queroParticipar()">Quero Participar</button>
+      <button class="btn-retornar" onclick="jaParticipei()">Ja Participei</button>
+    </div>
+
+    <!-- TELA: FORMULARIO NOME (novo participante) -->
+    <div class="welcome-form" id="welcomeForm">
+      <label for="participantName">Qual e o seu nome?</label>
+      <input type="text" id="participantName" placeholder="Digite seu nome completo" autocomplete="off" maxlength="60">
+      <div class="wf-community">
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        Comunidade DIC V - Campinas/SP
+      </div>
+      <button class="btn-confirmar" onclick="confirmarParticipacao()">Confirmar e Comecar</button>
+      <button class="btn-voltar" onclick="voltarTelaInicial()">&#8592; Voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: REGISTRAR (MODULO 1) -->
+<div class="page" id="pageRegister">
+  <div class="card">
+    <h2>1. Quanto entra na familia este mes?</h2>
+    <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:12px">
+      Anote o valor total que a familia recebeu (trabalho, bico, ajuda, etc.)
+    </p>
+    <div class="income-section">
+      <label for="incomeInput">Renda familiar mensal</label>
+      <input type="text" class="income-input" id="incomeInput" placeholder="R$ 0,00" inputmode="decimal">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Quanto saiu hoje?</h2>
+    <p style="font-size:0.85rem;color:var(--text-light);margin-bottom:12px">
+      Digite o valor e toque na categoria do gasto
+    </p>
+    <div class="expense-value-box">
+      <input type="text" class="expense-input" id="expenseInput" placeholder="R$ 0,00" inputmode="decimal">
+    </div>
+    <div class="cat-grid" id="catGrid">
+      <button class="cat-btn food" onclick="addExpense('alimentacao')">
+        <svg viewBox="0 0 24 24"><path d="M8.1 13.34l2.83-2.83L3.91 3.5a4.008 4.008 0 000 5.66l4.19 4.18zm6.78-1.81c1.53.71 3.68.21 5.27-1.38 1.91-1.91 2.28-4.65.81-6.12-1.46-1.46-4.2-1.1-6.12.81-1.59 1.59-2.09 3.74-1.38 5.27L3.7 19.87l1.41 1.41L12 14.41l6.88 6.88 1.41-1.41L13.41 13l1.47-1.47z"/></svg>
+        Alimentacao
+      </button>
+      <button class="cat-btn transport" onclick="addExpense('transporte')">
+        <svg viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+        Transporte
+      </button>
+      <button class="cat-btn housing" onclick="addExpense('moradia')">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Moradia
+      </button>
+      <button class="cat-btn health" onclick="addExpense('saude')">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/></svg>
+        Saude
+      </button>
+      <button class="cat-btn education" onclick="addExpense('educacao')">
+        <svg viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+        Educacao
+      </button>
+      <button class="cat-btn utilities" onclick="addExpense('contas')">
+        <svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        Contas
+      </button>
+      <button class="cat-btn leisure" onclick="addExpense('lazer')">
+        <svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+        Lazer
+      </button>
+      <button class="cat-btn other" onclick="addExpense('outros')">
+        <svg viewBox="0 0 24 24"><path d="M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z"/></svg>
+        Outros
+      </button>
+    </div>
+  </div>
+
+  <div class="card recent-list" id="recentCard">
+    <h3>Ultimos registros</h3>
+    <div id="recentList">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <p>Nenhum gasto registrado ainda.<br>Comece anotando o que voce gastou hoje!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: VER (MODULO 2) -->
+<div class="page" id="pageView">
+  <div class="month-nav">
+    <button onclick="changeMonth(-1)">&#9664;</button>
+    <span id="monthLabel">Junho 2026</span>
+    <button onclick="changeMonth(1)">&#9654;</button>
+  </div>
+
+  <div class="card">
+    <h2>Resumo do Mes</h2>
+    <div class="summary-row">
+      <div class="summary-box income">
+        <div class="sb-label">Entrou</div>
+        <div class="sb-value" id="sumIncome">R$ 0</div>
+      </div>
+      <div class="summary-box expense">
+        <div class="sb-label">Saiu</div>
+        <div class="sb-value" id="sumExpense">R$ 0</div>
+      </div>
+      <div class="summary-box balance">
+        <div class="sb-label">Sobrou</div>
+        <div class="sb-value" id="sumBalance">R$ 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Para onde foi o dinheiro?</h2>
+    <div class="chart-container">
+      <canvas id="donutChart" width="300" height="300"></canvas>
+      <div class="donut-center">
+        <div class="dc-value" id="donutTotal">R$ 0</div>
+        <div class="dc-label">Total gasto</div>
+      </div>
+    </div>
+    <div class="progress-list" id="progressList"></div>
+  </div>
+
+  <div class="card">
+    <h2>Detalhamento por Categoria</h2>
+    <div id="categoryDetailList"></div>
+  </div>
+</div>
+
+<!-- PAGE: SIMULAR (MODULO 3) -->
+<div class="page" id="pageSimulate">
+  <div class="sandbox-intro">
+    <p><strong>Simule seu orcamento!</strong> Arraste as barras para simular cortes nos gastos e veja quanto pode sobrar no final do mes. Planeje com antecedencia e encontre o melhor caminho para equilibrar suas financas.</p>
+  </div>
+
+  <div class="card">
+    <h2>O que acontece se eu cortar...</h2>
+    <div id="sliderContainer"></div>
+  </div>
+
+  <div class="card sandbox-result" id="sandboxResult">
+    <div class="sr-label">Resultado da sua simulacao</div>
+    <div class="sr-old" id="srOld"></div>
+    <div class="sr-new" id="srNew"></div>
+    <div class="sr-diff" id="srDiff"></div>
+  </div>
+
+  <div class="card">
+    <h2>Comparacao visual</h2>
+    <div class="sandbox-canvas-wrap">
+      <canvas id="sandboxChart" width="360" height="240"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: PREVER (MODULO 4) -->
+<div class="page" id="pagePredict">
+  <div class="prediction-intro">
+    <p><strong>Projecao de gastos!</strong> Com base no que voce registrou nos meses anteriores, o sistema projeta como pode ser o proximo mes. Assim voce se prepara antes dos problemas aparecerem e planeja suas financas com mais seguranca.</p>
+  </div>
+
+  <div class="card">
+    <h2>Projecao para o Proximo Mes</h2>
+    <div class="prediction-card" id="predictionCard"></div>
+  </div>
+
+  <div class="card">
+    <h2>Historico de Meses</h2>
+    <div class="prediction-canvas-wrap">
+      <canvas id="historyChart" width="400" height="260"></canvas>
+    </div>
+  </div>
+
+  <div class="alert-box" id="alertBox" style="display:none">
+    <h3>Atencao: Pontos Criticos!</h3>
+    <p>O sistema identificou periodos onde a concentracao de contas pode apertar o orcamento:</p>
+    <ul id="alertList"></ul>
+  </div>
+</div>
+
+<!-- PAGE: MATERIAIS -->
+<div class="page active" id="pageLearn">
+  <div class="card">
+    <h2>Materiais de Estudo</h2>
+    <p style="font-size:0.88rem;color:var(--text-light);margin-bottom:16px">
+      Aprenda conceitos de educacao financeira para organizar melhor o dinheiro da sua familia. Escolha um tema abaixo:
+    </p>
+    <div class="material-tabs">
+      <button class="active" onclick="showMaterial('mod1')">Modulo 1</button>
+      <button onclick="showMaterial('mod2')">Modulo 2</button>
+      <button onclick="showMaterial('mod3')">Modulo 3</button>
+      <button onclick="showMaterial('videos')">Videos</button>
+    </div>
+  </div>
+
+  <!-- Material Modulo 1 -->
+  <div class="material-content active" id="matMod1">
+    <div class="lesson-card">
+      <h3><span class="lc-step">PASSO 1</span> Por que Registrar Cada Gasto?</h3>
+      <p>Voce ja parou para pensar em quanto dinheiro passa pelas suas maos num mes e, no fim, voce nao sabe direito para onde foi? Isso e muito comum. A maioria das familias brasileiras nao tem controle sobre seus gastos e vive no limite do salario. <strong>Registrar</strong> e o primeiro passo para mudar essa situacao.</p>
+      <p>Quando voce anota cada gasto - seja aquele cafe na padaria, a passagem de onibus ou a conta de luz - voce cria uma <strong>fotografia exata</strong> do seu dinheiro. Nao se trata de ser rigoroso ou deixar de gastar, mas sim de <strong>tomar consciencia</strong>. So quem conhece a realidade pode mudá-la.</p>
+      <div class="highlight">
+        <strong>Por que registrar importa?</strong> Estudos mostram que familias que anotam seus gastos conseguem reduzir despesas desnecessarias em ate 20%. Isso acontece porque, ao ver os numeros, voce percebe gastos que pareciam pequenos mas que, somados, pesam bastante no orcamento no final do mes.
+      </div>
+      <p>O ato de registrar tambem ajuda a <strong>identificar prioridades</strong>. Quando voce classifica cada gasto em uma categoria (Alimentacao, Transporte, Moradia, Saude, Educacao, Contas, Lazer, Outros), comeca a enxergar quais areas estao consumindo a maior parte da sua renda. Essa organizacao e a base de todo planejamento financeiro.</p>
+      <div class="example">
+        <strong>Exemplo pratico:</strong> Dona Maria achava que gastava demais com transporte. Depois de uma semana registrando tudo, descobriu que o verdadeiro peso no orcamento era o lazer - principalmente os lanches no fim de semana, que somavam R$ 180 por mes. Com essa informacao, ela decidiu reduzir os lanches a duas vezes por mes e passou a economizar R$ 90.
+      </div>
+      <p>Nao existe controle financeiro sem registro. Pense no seu celular como uma <strong>carteira digital</strong> onde cada transacao fica gravada. Com o tempo, esses registros se tornam um mapa confiavel que vai ajudar voce a tomar decisoes melhores e mais seguras para toda a familia.</p>
+    </div>
+  </div>
+
+  <!-- Material Modulo 2 -->
+  <div class="material-content" id="matMod2">
+    <div class="lesson-card">
+      <h3><span class="lc-step">PASSO 2</span> Organizando e Entendendo Seus Gastos</h3>
+      <p>Depois de registrar os gastos por alguns dias, chega a hora de <strong>olhar para os numeros</strong> e entender o que eles significam. Ter os dados anotados e importante, mas <strong>organizar e visualizar</strong> esses dados e que transforma informacao em conhecimento.</p>
+      <p>No Modulo 2 do aplicativo, os dados que voce registrou sao apresentados de forma visual. O <strong>grafico de rosca</strong> mostra a proporcao de cada categoria no seu orcamento - e como uma "fotografia" de para onde vai o seu dinheiro. As <strong>barras de progresso</strong> mostram quais categorias estao pesando mais no seu bolso, facilitando a comparacao entre elas.</p>
+      <div class="highlight">
+        <strong>O poder da visualizacao:</strong> O cerebro humano processa imagens muito mais rapido do que numeros em uma tabela. Ver um grafico onde "Alimentacao" ocupa quase metade do circulo tem um impacto muito maior do que ler "Alimentacao: R$ 840,00". A visualizacao transforma numeros brutos em <strong>compreensao real</strong> da situacao financeira.
+      </div>
+      <p>Quando voce olha para o grafico e percebe que uma categoria esta consumindo uma parte maior do que o esperado do seu orcamento, isso e um <strong>sinal de alerta</strong>. Por exemplo: se o transporte deveria custar 15% da renda mas esta custando 35%, algo precisa ser investigado. Talvez seja possivel usar mais transporte publico ou fazer caronas.</p>
+      <div class="example">
+        <strong>Exemplo pratico:</strong> Joao registrou os gastos da familia por duas semanas e percebeu no grafico que "Contas" (agua, luz, internet) representava 35% do orcamento. Isso o levou a investigar: descobriu que a conta de luz estava muito alta por causa de um chuveiro velho. Trocar o chuveiro reduziu a conta em R$ 80 por mes. Sem olhar os numeros organizados, ele nunca teria percebido.
+      </div>
+      <p>Uma tecnica muito util e classificar seus gastos em tres grupos: <strong>Essenciais</strong> (aluguel, contas basicas, alimentacao), <strong>Importantes</strong> (transporte para trabalhar, saude, educacao) e <strong>Extras</strong> (streaming, lanches fora de casa, compras por impulso). Essa classificacao ajuda a ver claramente onde e possivel economizar sem prejudicar a qualidade de vida da familia.</p>
+    </div>
+  </div>
+
+  <!-- Material Modulo 3 -->
+  <div class="material-content" id="matMod3">
+    <div class="lesson-card">
+      <h3><span class="lc-step">PASSO 3</span> Planejando: E se Eu Cortar Aqui?</h3>
+      <p>Depois de registrar e entender seus gastos, o proximo passo e <strong>planejar</strong>. Planejar e se perguntar: "Se eu reduzir esse gasto, quanto vou economizar? Se eu cortar aquele outro, consigo pagar uma divida?". O Modulo 3 (Simular) permite fazer exatamente isso: <strong>testar diferentes cenarios</strong> antes de colocar em pratica.</p>
+      <p>Ao mover as barras do simulador, voce esta criando um <strong>cenario hipotetico</strong> baseado nos seus gastos reais. O sistema calcula na hora quanto sobraria ou faltaria no final do mes. Se o resultado nao for bom, basta ajustar e testar outra combinacao. <strong>Planejar antes de agir evita surpresas desagradaveis</strong>.</p>
+      <div class="highlight">
+        <strong>Por que simular antes de agir?</strong> Muitas pessoas decidem cortar gastos de uma vez, sem calcular o impacto. O resultado e frustracao e desistencia. Quando voce simula primeiro, voce encontra o equilibrio certo entre economizar e manter a qualidade de vida. E como ensaiar antes de subir ao palco.
+      </div>
+      <p>O mais importante e entender que <strong>pequenas economias somam</strong>. Cortar R$ 50 no lazer, R$ 30 em lanches e R$ 20 em contas (apagando luzes desnecessarias, por exemplo) pode significar R$ 100 a mais por mes - sao R$ 1.200 por ano! Dinheiro que pode ir para uma reserva de emergencia, pagar dividas ou realizar um objetivo da familia.</p>
+      <div class="example">
+        <strong>Exemplo pratico:</strong> A familia de Ana estava endividada. No simulador, ela testou: "E se eu reduzir alimentacao fora em 30% e cancelar uma assinatura de streaming?". O resultado mostrou que sobrariam R$ 350 por mes - o suficiente para quitar a divida em 4 meses. Ela testou varias combinacoes ate encontrar um plano viavel que nao sacrificasse a qualidade de vida.
+      </div>
+      <p>Esse processo de testar, ajustar e decidir e o coracao do <strong>planejamento financeiro</strong>. Nao se trata de viver apertado, mas de fazer escolhas conscientes com o dinheiro que voce tem. Quando voce planeja, voce deixa de ser surpreendido pelas contas e passa a ter o controle da situacao.</p>
+    </div>
+  </div>
+
+  <!-- Videos -->
+  <div class="material-content" id="matVideos">
+    <div class="video-card">
+      <div class="vc-thumb">
+        <iframe src="https://www.youtube.com/embed/50tCu7gGN-Q" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Dicas Financeiras - Primo Pobre"></iframe>
+      </div>
+      <div class="vc-info">
+        <h4>Dicas Financeiras que Vao Mudar Sua Mente</h4>
+        <p>Dicas financeiras sobre educacao financeira, dividas, pe-de-meia e como comecar a organizar seu dinheiro. Com o Primo Pobre.</p>
+        <span class="vc-tag finance">Educacao Financeira</span>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="vc-thumb">
+        <iframe src="https://www.youtube.com/embed/7v10sPwWo4s" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Orcamento Familiar - Sicredi"></iframe>
+      </div>
+      <div class="vc-info">
+        <h4>Orcamento Familiar - Sicredi e Turma da Monica</h4>
+        <p>Animacao educativa que explica de forma divertida e acessivel como fazer um orcamento familiar. Ideal para entender os conceitos basicos de organizacao financeira.</p>
+        <span class="vc-tag finance">Orcamento</span>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="vc-thumb">
+        <iframe src="https://www.youtube.com/embed/hN4NI3eHfX4" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Como fazer um orcamento familiar"></iframe>
+      </div>
+      <div class="vc-info">
+        <h4>Como Fazer um Orcamento Familiar</h4>
+        <p>Aprenda de forma simples e pratica como organizar seu dinheiro, perceber para onde vai o rendimento mensal e tomar decisoes melhores para a familia.</p>
+        <span class="vc-tag finance">Orcamento</span>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="vc-thumb">
+        <iframe src="https://www.youtube.com/embed/in0XbfQEm2A" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Organizar financas e guardar dinheiro"></iframe>
+      </div>
+      <div class="vc-info">
+        <h4>Como Organizar Suas Financas e Guardar Dinheiro</h4>
+        <p>Planejamento financeiro facil: aprenda a organizar suas financas de forma simples e guardar dinheiro todo mes sem complicacao.</p>
+        <span class="vc-tag finance">Planejamento</span>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="vc-thumb">
+        <iframe src="https://www.youtube.com/embed/89Vn46GVdck" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Faca isso ao receber seu salario"></iframe>
+      </div>
+      <div class="vc-info">
+        <h4>Faca Isso Sempre Que Receber Seu Salario</h4>
+        <p>Passo a passo do que fazer assim que o salario cair na conta. Uma rotina financeira simples que ajuda a nao deixar o dinheiro acabar antes do fim do mes.</p>
+        <span class="vc-tag finance">Organizacao</span>
+      </div>
+    </div>
+
+    <div class="video-card">
+      <div class="vc-thumb">
+        <iframe src="https://www.youtube.com/embed/YLlYtiKTV6E" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Como controlar orcamento familiar"></iframe>
+      </div>
+      <div class="vc-info">
+        <h4>Como Controlar Seu Orcamento Familiar</h4>
+        <p>Metodo completo para controlar o orcamento da familia, com dicas de como separar as contas, definir prioridades e garantir que o dinheiro chegue ate o fim do mes.</p>
+        <span class="vc-tag finance">Controle</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-page="pageLearn" onclick="navigate('pageLearn',this)">
+    <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+    <span class="nav-label">Aprender</span>
+  </button>
+  <button class="nav-btn" data-page="pageRegister" onclick="navigate('pageRegister',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+    <span class="nav-label">Registrar</span>
+  </button>
+  <button class="nav-btn" data-page="pageView" onclick="navigate('pageView',this)">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+    <span class="nav-label">Ver</span>
+  </button>
+  <button class="nav-btn" data-page="pageSimulate" onclick="navigate('pageSimulate',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/><path d="M14 2l-3.5 3.5 2 2L16 4z" opacity="0.3"/></svg>
+    <span class="nav-label">Simular</span>
+  </button>
+  <button class="nav-btn" data-page="pagePredict" onclick="navigate('pagePredict',this)">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+    <span class="nav-label">Prever</span>
+  </button>
+</nav>
+
+<script>
+/* ===================================================================
+   CONTROLE FINANCEIRO FAMILIAR - AVA
+   Ambiente Virtual de Aprendizagem
+   Educacao Financeira para a Comunidade
+   Projeto: DIC V - Conjunto Habitacional Chico Mendes, Campinas/SP
+   =================================================================== */
+
+// CATEGORIAS
+var CATEGORIES = {
+  alimentacao: {label:'Alimentacao', color:'#E53935'},
+  transporte:  {label:'Transporte',  color:'#1E88E5'},
+  moradia:     {label:'Moradia',     color:'#43A047'},
+  saude:       {label:'Saude',       color:'#F4511E'},
+  educacao:    {label:'Educacao',    color:'#8E24AA'},
+  contas:      {label:'Contas',      color:'#00ACC1'},
+  lazer:       {label:'Lazer',       color:'#FFB300'},
+  outros:      {label:'Outros',      color:'#78909C'}
+};
+
+var MONTHS_PT = ['Janeiro','Fevereiro','Marco','Abril','Maio','Junho',
+                 'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+// ESTADO
+var state = {
+  expenses: [],
+  income: 0,
+  currentMonth: new Date().getMonth(),
+  currentYear: new Date().getFullYear()
+};
+
+// PERSISTENCIA
+function saveState() {
+  try {
+    localStorage.setItem('ava_expenses', JSON.stringify(state.expenses));
+    localStorage.setItem('ava_income', JSON.stringify(state.income));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    var e = localStorage.getItem('ava_expenses');
+    var i = localStorage.getItem('ava_income');
+    if (e) state.expenses = JSON.parse(e);
+    if (i) state.income = JSON.parse(i);
+  } catch(e) { state.expenses = []; state.income = 0; }
+}
+
+// UTILITARIOS
+function parseMoney(str) {
+  if (typeof str === 'number') return str;
+  var s = str.replace(/[^\d,\.]/g, '').replace(',','.');
+  var n = parseFloat(s);
+  return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+}
+
+function formatMoney(val) {
+  return 'R$ ' + val.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+function getMonthKey(y, m) { return y + '-' + String(m + 1).padStart(2, '0'); }
+
+function getExpensesForMonth(y, m) {
+  var key = getMonthKey(y, m);
+  return state.expenses.filter(function(e) { return e.date && e.date.substring(0,7) === key; });
+}
+
+function getMonthTotals(y, m) {
+  var exps = getExpensesForMonth(y, m);
+  var totals = {};
+  var total = 0;
+  for (var cat in CATEGORIES) { totals[cat] = 0; }
+  exps.forEach(function(e) {
+    totals[e.category] = (totals[e.category] || 0) + e.value;
+    total += e.value;
+  });
+  return {totals: totals, total: total, count: exps.length};
+}
+
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+
+function todayStr() {
+  var d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+// NAVEGACAO
+function navigate(pageId, btn) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById(pageId).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (pageId === 'pageView') renderView();
+  if (pageId === 'pageSimulate') renderSimulate();
+  if (pageId === 'pagePredict') renderPredict();
+}
+
+// WELCOME / PARTICIPACAO
+var participantData = { name: '', registeredAt: '', isReturning: false };
+
+function queroParticipar() {
+  // Esconde os botoes e mostra o formulario de nome
+  document.getElementById('welcomeButtons').style.display = 'none';
+  document.getElementById('welcomeForm').classList.add('active');
+  // Foca no campo de nome
+  setTimeout(function() {
+    document.getElementById('participantName').focus();
+  }, 100);
+}
+
+function voltarTelaInicial() {
+  // Volta para a tela com os dois botoes
+  document.getElementById('welcomeForm').classList.remove('active');
+  document.getElementById('welcomeButtons').style.display = 'flex';
+}
+
+function confirmarParticipacao() {
+  var nameInput = document.getElementById('participantName');
+  var name = nameInput.value.trim();
+
+  if (name.length < 2) {
+    nameInput.style.borderColor = 'var(--danger)';
+    setTimeout(function() { nameInput.style.borderColor = ''; }, 1200);
+    showToast('Por favor, digite seu nome para participar.');
+    return;
+  }
+
+  // Salva o perfil do participante
+  participantData.name = name;
+  participantData.registeredAt = new Date().toISOString();
+  participantData.isReturning = false;
+
+  try {
+    localStorage.setItem('ava_participant', JSON.stringify(participantData));
+    localStorage.setItem('ava_welcomed', '1');
+  } catch(e) {}
+
+  // Fecha o modal e mostra badge
+  document.getElementById('welcomeModal').classList.add('hidden');
+  showParticipantBadge();
+  showToast('Bem-vindo(a), ' + name.split(' ')[0] + '!');
+}
+
+function jaParticipei() {
+  // Verifica se ha dados salvos
+  var hasExpenses = false;
+  var hasIncome = false;
+  var savedName = '';
+
+  try {
+    var savedParticipant = localStorage.getItem('ava_participant');
+    if (savedParticipant) {
+      var parsed = JSON.parse(savedParticipant);
+      savedName = parsed.name || '';
+    }
+    var e = localStorage.getItem('ava_expenses');
+    var i = localStorage.getItem('ava_income');
+    if (e) {
+      var expenses = JSON.parse(e);
+      if (expenses.length > 0) hasExpenses = true;
+    }
+    if (i) {
+      var income = JSON.parse(i);
+      if (income > 0) hasIncome = true;
+    }
+  } catch(e) {}
+
+  // Marca como participante retornando
+  participantData.isReturning = true;
+  if (savedName) participantData.name = savedName;
+
+  try {
+    localStorage.setItem('ava_welcomed', '1');
+  } catch(e) {}
+
+  // Fecha o modal
+  document.getElementById('welcomeModal').classList.add('hidden');
+
+  // Mostra badge e saudacao
+  showParticipantBadge();
+  if (savedName) {
+    showToast('Bem-vindo(a) de volta, ' + savedName.split(' ')[0] + '!');
+  } else {
+    showToast('Bem-vindo(a) de volta!');
+  }
+
+  // Se tem dados, lembra o usuario
+  if (hasExpenses || hasIncome) {
+    setTimeout(function() {
+      showToast('Seus dados anteriores foram carregados.');
+    }, 3000);
+  }
+}
+
+function showParticipantBadge() {
+  // Remove badge existente se houver
+  var existing = document.querySelector('.participant-badge');
+  if (existing) existing.remove();
+
+  if (!participantData.name) return;
+
+  var firstName = participantData.name.split(' ')[0];
+  var badge = document.createElement('div');
+  badge.className = 'participant-badge';
+  badge.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> ' + firstName;
+  document.body.appendChild(badge);
+}
+
+function closeWelcome() {
+  // Funcao de compatibilidade - caso chamada de outro lugar
+  document.getElementById('welcomeModal').classList.add('hidden');
+  try { localStorage.setItem('ava_welcomed', '1'); } catch(e) {}
+}
+
+function checkWelcome() {
+  try {
+    // Se ja foi marcado como welcomed, verifica se tem perfil salvo
+    var welcomed = localStorage.getItem('ava_welcomed');
+    if (welcomed) {
+      document.getElementById('welcomeModal').classList.add('hidden');
+      // Carrega dados do participante
+      var saved = localStorage.getItem('ava_participant');
+      if (saved) {
+        participantData = JSON.parse(saved);
+        showParticipantBadge();
+      }
+      return;
+    }
+
+    // Se tem dados de participante mas nao foi welcomed (caso raro)
+    var savedParticipant = localStorage.getItem('ava_participant');
+    if (savedParticipant) {
+      participantData = JSON.parse(savedParticipant);
+      // Mostra o modal mesmo assim para o "Ja Participei"
+    }
+  } catch(e) {}
+}
+
+// MODULO 1: REGISTRAR
+function addExpense(category) {
+  var input = document.getElementById('expenseInput');
+  var val = parseMoney(input.value);
+  if (val <= 0) {
+    input.style.borderColor = 'var(--danger)';
+    setTimeout(function() { input.style.borderColor = ''; }, 1000);
+    return;
+  }
+  state.expenses.push({
+    id: generateId(),
+    value: val,
+    category: category,
+    date: todayStr(),
+    desc: CATEGORIES[category].label
+  });
+  saveState();
+  input.value = '';
+  input.focus();
+  renderRecentList();
+  showToast(CATEGORIES[category].label + ': ' + formatMoney(val) + ' registrado!');
+}
+
+document.getElementById('incomeInput').addEventListener('change', function() {
+  state.income = parseMoney(this.value);
+  saveState();
+  this.value = formatMoney(state.income);
+});
+
+document.getElementById('incomeInput').addEventListener('focus', function() {
+  if (state.income > 0) this.value = state.income.toFixed(2).replace('.', ',');
+});
+
+function deleteExpense(id) {
+  state.expenses = state.expenses.filter(function(e) { return e.id !== id; });
+  saveState();
+  renderRecentList();
+}
+
+function renderRecentList() {
+  var container = document.getElementById('recentList');
+  var today = todayStr();
+  var todayExpenses = state.expenses.filter(function(e) { return e.date === today; }).reverse();
+
+  if (todayExpenses.length === 0) {
+    container.innerHTML = '<div class="empty-state">' +
+      '<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>' +
+      '<p>Nenhum gasto registrado hoje.<br>Comece anotando o que voce gastou!</p></div>';
+    return;
+  }
+
+  var html = '';
+  todayExpenses.forEach(function(e) {
+    var cat = CATEGORIES[e.category] || CATEGORIES.outros;
+    html += '<div class="recent-item">' +
+      '<div><div class="ri-cat">' + cat.label + '</div>' +
+      '<div class="ri-date">' + e.date + '</div></div>' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+      '<span class="ri-val">- ' + formatMoney(e.value) + '</span>' +
+      '<button class="ri-del" onclick="deleteExpense(\'' + e.id + '\')" title="Apagar">&#10005;</button>' +
+      '</div></div>';
+  });
+  container.innerHTML = html;
+}
+
+// MODULO 2: VER
+function changeMonth(delta) {
+  state.currentMonth += delta;
+  if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+  if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+  renderView();
+}
+
+function renderView() {
+  document.getElementById('monthLabel').textContent =
+    MONTHS_PT[state.currentMonth] + ' ' + state.currentYear;
+
+  var data = getMonthTotals(state.currentYear, state.currentMonth);
+  var balance = state.income - data.total;
+
+  document.getElementById('sumIncome').textContent = formatMoney(state.income);
+  document.getElementById('sumExpense').textContent = formatMoney(data.total);
+  document.getElementById('sumBalance').textContent = formatMoney(balance);
+  document.getElementById('sumBalance').style.color = balance >= 0 ? 'var(--success)' : 'var(--danger)';
+  document.getElementById('donutTotal').textContent = formatMoney(data.total);
+
+  renderDonutChart(data);
+  renderProgressBars(data);
+  renderCategoryDetail(data);
+}
+
+function renderDonutChart(data) {
+  var canvas = document.getElementById('donutChart');
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  var cx = w/2, cy = h/2;
+  var radius = Math.min(w, h) / 2 - 10;
+  var inner = radius * 0.6;
+
+  ctx.clearRect(0, 0, w, h);
+
+  if (data.total <= 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI*2);
+    ctx.arc(cx, cy, inner, 0, Math.PI*2, true);
+    ctx.fillStyle = '#EEEEEE';
+    ctx.fill();
+    return;
+  }
+
+  var startAngle = -Math.PI / 2;
+  var cats = Object.keys(CATEGORIES);
+
+  cats.forEach(function(cat) {
+    var val = data.totals[cat] || 0;
+    if (val <= 0) return;
+    var slice = (val / data.total) * Math.PI * 2;
+    var endAngle = startAngle + slice;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, startAngle, endAngle);
+    ctx.arc(cx, cy, inner, endAngle, startAngle, true);
+    ctx.closePath();
+    ctx.fillStyle = CATEGORIES[cat].color;
+    ctx.fill();
+
+    startAngle = endAngle;
+  });
+}
+
+function renderProgressBars(data) {
+  var container = document.getElementById('progressList');
+  if (data.total <= 0) {
+    container.innerHTML = '<p style="text-align:center;color:var(--text-light);font-size:0.85rem;padding:20px">Nenhum gasto registrado neste mes.</p>';
+    return;
+  }
+
+  var html = '';
+  Object.keys(CATEGORIES).forEach(function(cat) {
+    var val = data.totals[cat] || 0;
+    if (val <= 0) return;
+    var pct = ((val / data.total) * 100).toFixed(1);
+    html += '<div class="progress-item">' +
+      '<div class="pi-header">' +
+      '<span class="pi-cat"><span class="pi-dot" style="background:' + CATEGORIES[cat].color + '"></span>' +
+      CATEGORIES[cat].label + '</span>' +
+      '<span class="pi-val">' + formatMoney(val) + ' (' + pct + '%)</span></div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%;background:' + CATEGORIES[cat].color + '"></div></div>' +
+      '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function renderCategoryDetail(data) {
+  var container = document.getElementById('categoryDetailList');
+  if (data.total <= 0) {
+    container.innerHTML = '<p style="text-align:center;color:var(--text-light);font-size:0.85rem">Sem dados para detalhar.</p>';
+    return;
+  }
+
+  var sorted = Object.keys(CATEGORIES).sort(function(a,b) {
+    return (data.totals[b] || 0) - (data.totals[a] || 0);
+  });
+
+  var html = '<div>';
+  sorted.forEach(function(cat) {
+    var val = data.totals[cat] || 0;
+    if (val <= 0) return;
+    var pct = ((val / data.total) * 100).toFixed(1);
+    html += '<div class="cat-detail-item">' +
+      '<div class="cdi-cat"><span class="cdi-dot" style="background:' + CATEGORIES[cat].color + '"></span>' +
+      CATEGORIES[cat].label + '</div>' +
+      '<div><span class="cdi-val">' + formatMoney(val) + '</span> ' +
+      '<span class="cdi-pct">' + pct + '%</span></div></div>';
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// MODULO 3: SIMULAR
+function renderSimulate() {
+  var data = getMonthTotals(state.currentYear, state.currentMonth);
+  var container = document.getElementById('sliderContainer');
+  var html = '';
+
+  Object.keys(CATEGORIES).forEach(function(cat) {
+    var val = data.totals[cat] || 0;
+    if (val <= 0) return;
+    html += '<div class="slider-group">' +
+      '<label><span class="pi-cat"><span class="pi-dot" style="background:' + CATEGORIES[cat].color + ';display:inline-block;width:10px;height:10px;border-radius:50%"></span> ' +
+      CATEGORIES[cat].label + '</span>' +
+      '<span id="sv_' + cat + '">' + formatMoney(val) + '</span></label>' +
+      '<input type="range" min="0" max="100" value="0" data-cat="' + cat + '" data-original="' + val.toFixed(2) + '" ' +
+      'oninput="updateSimulation()">' +
+      '<div class="slider-vals"><span>sem corte</span><span>-30%</span><span>-60%</span><span>-100%</span></div>' +
+      '</div>';
+  });
+
+  if (!html) {
+    container.innerHTML = '<p style="text-align:center;color:var(--text-light);font-size:0.85rem;padding:20px">Registre gastos no mes atual para usar o simulador.</p>';
+    document.getElementById('srOld').textContent = '';
+    document.getElementById('srNew').textContent = 'Registre gastos primeiro';
+    document.getElementById('srDiff').textContent = '';
+    return;
+  }
+
+  container.innerHTML = html;
+  updateSimulation();
+}
+
+function updateSimulation() {
+  var data = getMonthTotals(state.currentYear, state.currentMonth);
+  var sliders = document.querySelectorAll('#sliderContainer input[type=range]');
+  var newTotal = data.total;
+
+  sliders.forEach(function(slider) {
+    var cat = slider.getAttribute('data-cat');
+    var original = parseFloat(slider.getAttribute('data-original'));
+    var cutPct = parseInt(slider.value) / 100;
+    var cutAmount = original * cutPct * 0.6;
+    newTotal -= cutAmount;
+
+    var sv = document.getElementById('sv_' + cat);
+    if (sv) sv.textContent = formatMoney(Math.max(0, original - cutAmount));
+  });
+
+  var balance = state.income - data.total;
+  var newBalance = state.income - newTotal;
+  var diff = newBalance - balance;
+
+  document.getElementById('srOld').textContent = 'Saldo atual: ' + formatMoney(balance);
+  var newEl = document.getElementById('srNew');
+  newEl.textContent = formatMoney(newBalance);
+  newEl.className = 'sr-new' + (newBalance < 0 ? ' neg' : '');
+
+  var diffEl = document.getElementById('srDiff');
+  if (diff > 0) {
+    diffEl.textContent = 'Voce economizaria ' + formatMoney(diff) + ' a mais!';
+    diffEl.className = 'sr-diff';
+  } else if (diff < 0) {
+    diffEl.textContent = 'Atencao: reduziria o saldo em ' + formatMoney(Math.abs(diff));
+    diffEl.className = 'sr-diff neg';
+  } else {
+    diffEl.textContent = 'Nenhuma mudanca no saldo';
+    diffEl.className = 'sr-diff';
+  }
+
+  renderSandboxChart(data.total, newTotal);
+}
+
+function renderSandboxChart(oldTotal, newTotal) {
+  var canvas = document.getElementById('sandboxChart');
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  var income = state.income;
+  var margin = {top: 30, right: 20, bottom: 40, left: 20};
+  var chartW = w - margin.left - margin.right;
+  var chartH = h - margin.top - margin.bottom;
+  var maxVal = Math.max(income, oldTotal, newTotal) * 1.15 || 100;
+
+  // Linhas de grade
+  ctx.strokeStyle = '#E0E0E0';
+  ctx.lineWidth = 1;
+  for (var i = 0; i <= 4; i++) {
+    var yy = margin.top + chartH - (chartH * (i/4));
+    ctx.beginPath();
+    ctx.moveTo(margin.left, yy);
+    ctx.lineTo(w - margin.right, yy);
+    ctx.stroke();
+  }
+
+  // Linha da renda
+  if (income > 0) {
+    var incomeY = margin.top + chartH - (chartH * (income / maxVal));
+    ctx.strokeStyle = '#4CAF50';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(margin.left, incomeY);
+    ctx.lineTo(w - margin.right, incomeY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#4CAF50';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Renda', w - margin.right, incomeY - 5);
+  }
+
+  // Barras
+  var barW = Math.min(chartW / 5, 80);
+  var gap = 30;
+  var startX = (w - barW * 2 - gap) / 2;
+
+  var oldH = Math.max((oldTotal / maxVal) * chartH, 2);
+  var oldX = startX;
+  var oldY = margin.top + chartH - oldH;
+  ctx.fillStyle = '#E53935';
+  ctx.fillRect(oldX, oldY, barW, oldH);
+
+  var newH = Math.max((newTotal / maxVal) * chartH, 2);
+  var newX = startX + barW + gap;
+  var newY = margin.top + chartH - newH;
+  ctx.fillStyle = '#2E7D32';
+  ctx.fillRect(newX, newY, barW, newH);
+
+  // Labels
+  ctx.fillStyle = '#757575';
+  ctx.font = '11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Gastos', oldX + barW/2, margin.top + chartH + 20);
+  ctx.fillText('Simulacao', newX + barW/2, margin.top + chartH + 20);
+
+  ctx.fillStyle = '#E53935';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(formatMoney(oldTotal), oldX + barW/2, oldY - 6);
+
+  ctx.fillStyle = '#2E7D32';
+  ctx.fillText(formatMoney(newTotal), newX + barW/2, newY - 6);
+}
+
+// MODULO 4: PREVER
+function renderPredict() {
+  var predCard = document.getElementById('predictionCard');
+  var alertBox = document.getElementById('alertBox');
+  var alertList = document.getElementById('alertList');
+
+  var monthData = [];
+  for (var i = 5; i >= 0; i--) {
+    var d = new Date(state.currentYear, state.currentMonth - i, 1);
+    var data = getMonthTotals(d.getFullYear(), d.getMonth());
+    monthData.push({
+      month: MONTHS_PT[d.getMonth()],
+      monthShort: MONTHS_PT[d.getMonth()].substring(0, 3),
+      year: d.getFullYear(),
+      total: data.total,
+      count: data.count
+    });
+  }
+
+  var monthsWithData = monthData.filter(function(m) { return m.total > 0; });
+  var avgExpense = 0;
+  if (monthsWithData.length > 0) {
+    var sum = monthsWithData.reduce(function(a, b) { return a + b.total; }, 0);
+    avgExpense = sum / monthsWithData.length;
+  }
+
+  var nextMonth = new Date(state.currentYear, state.currentMonth + 1, 1);
+  var projectedBalance = state.income - avgExpense;
+
+  var html = '';
+  html += '<div class="pred-row"><span class="pr-label">Media de gastos (historico)</span>' +
+    '<span class="pr-value">' + formatMoney(avgExpense) + '</span></div>';
+  html += '<div class="pred-row"><span class="pr-label">Renda estimada</span>' +
+    '<span class="pr-value positive">' + formatMoney(state.income) + '</span></div>';
+  html += '<div class="pred-row"><span class="pr-label">Previsao de gastos</span>' +
+    '<span class="pr-value negative">' + formatMoney(avgExpense) + '</span></div>';
+  html += '<div class="pred-row" style="background:' + (projectedBalance >= 0 ? '#E8F5E9' : '#FFEBEE') + ';border-radius:8px;padding:14px 16px">' +
+    '<span class="pr-label" style="font-weight:700">Previsao de saldo</span>' +
+    '<span class="pr-value ' + (projectedBalance >= 0 ? 'positive' : 'negative') + '">' + formatMoney(projectedBalance) + '</span></div>';
+  html += '<p style="font-size:0.75rem;color:var(--text-light);text-align:center;margin-top:8px">' +
+    'Proximo mes: ' + MONTHS_PT[nextMonth.getMonth()] + ' ' + nextMonth.getFullYear() + '</p>';
+
+  predCard.innerHTML = html;
+
+  // Alertas
+  if (projectedBalance < 0 || monthsWithData.length > 0) {
+    alertBox.style.display = 'block';
+    var alerts = '';
+    if (projectedBalance < 0) {
+      alerts += '<li>Seu orcamento projetado esta <strong>negativo em ' + formatMoney(Math.abs(projectedBalance)) +
+        '</strong>. Considere usar o Simulador para testar cortes.</li>';
+    }
+    if (monthsWithData.length >= 2) {
+      var last = monthsWithData[monthsWithData.length - 1].total;
+      var prev = monthsWithData[monthsWithData.length - 2].total;
+      if (prev > 0 && last > prev * 1.15) {
+        alerts += '<li>Seus gastos <strong>aumentaram ' + (((last - prev) / prev) * 100).toFixed(0) + '%</strong> em relacao ao mes anterior. Fique atento!</li>';
+      }
+    }
+    if (monthsWithData.length === 0) {
+      alerts = '<li>Registre gastos por pelo menos 2 meses para gerar previsoes mais precisas.</li>';
+    }
+    alertList.innerHTML = alerts;
+  } else {
+    alertBox.style.display = 'none';
+  }
+
+  renderHistoryChart(monthData, avgExpense);
+}
+
+function renderHistoryChart(monthData, projectedExpense) {
+  var canvas = document.getElementById('historyChart');
+  var ctx = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  var margin = {top: 30, right: 15, bottom: 45, left: 15};
+  var chartW = w - margin.left - margin.right;
+  var chartH = h - margin.top - margin.bottom;
+
+  var nextMonth = new Date(state.currentYear, state.currentMonth + 1, 1);
+  var allData = monthData.concat([{
+    month: MONTHS_PT[nextMonth.getMonth()],
+    monthShort: MONTHS_PT[nextMonth.getMonth()].substring(0, 3),
+    year: nextMonth.getFullYear(),
+    total: projectedExpense,
+    count: 0,
+    projected: true
+  }]);
+
+  var maxVal = Math.max(state.income, projectedExpense);
+  allData.forEach(function(m) { if (m.total > maxVal) maxVal = m.total; });
+  maxVal = maxVal * 1.15 || 100;
+
+  // Linhas de grade
+  ctx.strokeStyle = '#EEEEEE';
+  ctx.lineWidth = 1;
+  for (var i = 0; i <= 4; i++) {
+    var yy = margin.top + chartH - (chartH * (i/4));
+    ctx.beginPath();
+    ctx.moveTo(margin.left, yy);
+    ctx.lineTo(w - margin.right, yy);
+    ctx.stroke();
+  }
+
+  // Linha da renda
+  if (state.income > 0) {
+    var incomeY = margin.top + chartH - (chartH * (state.income / maxVal));
+    ctx.strokeStyle = '#4CAF50';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(margin.left, incomeY);
+    ctx.lineTo(w - margin.right, incomeY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#4CAF50';
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Renda', margin.left + 2, incomeY - 4);
+  }
+
+  // Barras
+  var n = allData.length;
+  var barW = Math.min((chartW - (n-1)*6) / n, 40);
+  var totalW = n * barW + (n-1) * 6;
+  var startX = margin.left + (chartW - totalW) / 2;
+
+  allData.forEach(function(m, idx) {
+    var x = startX + idx * (barW + 6);
+    var barH = Math.max((m.total / maxVal) * chartH, 1);
+    var y = margin.top + chartH - barH;
+
+    if (m.projected) {
+      ctx.globalAlpha = 0.4;
+      ctx.fillStyle = '#9E9E9E';
+    } else {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#1976D2';
+    }
+    ctx.fillRect(x, y, barW, barH);
+    ctx.globalAlpha = 1;
+
+    // Label
+    ctx.fillStyle = m.projected ? '#9E9E9E' : '#757575';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(m.monthShort, x + barW/2, margin.top + chartH + 14);
+
+    if (m.projected) {
+      ctx.fillStyle = '#9E9E9E';
+      ctx.font = '8px sans-serif';
+      ctx.fillText('(prev.)', x + barW/2, margin.top + chartH + 26);
+    }
+  });
+}
+
+// MATERIAIS
+function showMaterial(id) {
+  document.querySelectorAll('.material-content').forEach(function(el) { el.classList.remove('active'); });
+  document.querySelectorAll('.material-tabs button').forEach(function(b) { b.classList.remove('active'); });
+
+  var map = {mod1: 'matMod1', mod2: 'matMod2', mod3: 'matMod3', videos: 'matVideos'};
+  document.getElementById(map[id]).classList.add('active');
+
+  var btns = document.querySelectorAll('.material-tabs button');
+  var idx = {mod1: 0, mod2: 1, mod3: 2, videos: 3};
+  btns[idx[id]].classList.add('active');
+}
+
+// TOAST
+function showToast(msg) {
+  var existing = document.querySelector('.toast-msg');
+  if (existing) existing.remove();
+
+  var toast = document.createElement('div');
+  toast.className = 'toast-msg';
+  toast.textContent = msg;
+  toast.style.cssText = 'position:fixed;top:80px;left:50%;transform:translateX(-50%);' +
+    'background:var(--success);color:#fff;padding:10px 20px;border-radius:8px;' +
+    'font-size:0.85rem;font-weight:600;z-index:250;animation:fadeIn .3s ease;' +
+    'box-shadow:0 4px 12px rgba(0,0,0,0.2);white-space:nowrap';
+  document.body.appendChild(toast);
+  setTimeout(function() { toast.remove(); }, 2500);
+}
+
+// INICIALIZACAO
+function init() {
+  loadState();
+  checkWelcome();
+  if (state.income > 0) {
+    document.getElementById('incomeInput').value = formatMoney(state.income);
+  }
+  renderRecentList();
+}
+
+init();
+</script>
+</body>
+</html>
